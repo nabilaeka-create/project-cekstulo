@@ -23,3 +23,5 @@ Python, Flask, SQLite, HTML/CSS/JavaScript
 
 ## Status
 Tahap perencanaan (November 2026)
+
+-
