@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Check-in Stulo</title>
+</head>
+<body>
+  <h1>Check-in Stulo</h1>
+
+  {% if aktif %}
+    <p>Kamu sedang check-in di <strong>{{ aktif.nama }}</strong>
+       sejak {{ aktif.waktu_masuk }}.</p>
+  {% else %}
+    {% for l in lokasi %}
+      <form method="POST" action="{{ url_for('proses_checkin', lokasi_id=l.id) }}">
+        <button type="submit">Check-in di {{ l.nama }}</button>
+      </form>
+    {% endfor %}
+  {% endif %}
+
+  <p><a href="/">Lihat keramaian</a></p>
+</body>
+</html>
