@@ -2,11 +2,29 @@
 {% block content %}
 <h1 class="h4 mb-3">Keramaian Stulo</h1>
 {% for l in lokasi %}
-  <div class="card mb-3">
-    <div class="card-body">
-      <h2 class="h5">{{ l["nama"] }}</h2>
-      <span class="badge bg-secondary">Belum ada data</span>
+  {% set status = l.get("status", "Belum ada data") %}
+  {% set jumlah = l.get("jumlah_checkin", 0) %}
+  {% if l["nama"] == "Stulo Lantai 1" %}
+    {% set warna_border = "border-danger" %}
+  {% else %}
+    {% set warna_border = "border-info" %}
+  {% endif %}
+
+  <div class="card mb-3 {{ warna_border }} border-2">
+    <div class="card-body align-items-center">
+    <h2 class="h5">{{ l["nama"] }}</h2>
+      {% if status == "Sepi" %}
+        <span class="badge bg-success">Sepi</span>
+      {% elif status == "Sedang" %}
+        <span class="badge bg-warning text-dark">Sedang</span>
+      {% elif status == "Ramai" %}
+        <span class="badge bg-danger">Ramai</span>
+      {% else %}
+        <span class="badge bg-secondary">Belum ada data</span>
+      {% endif %}
+      <small class="text-muted ms-2">{{ jumlah }} orang aktif</small>
     </div>
   </div>
+
 {% endfor %}
 {% endblock %}
