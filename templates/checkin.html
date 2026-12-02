@@ -10,6 +10,10 @@
   {% if aktif %}
     <p>Kamu sedang check-in di <strong>{{ aktif.nama }}</strong>
        sejak {{ aktif.waktu_masuk }}.</p>
+
+    <form method="POST" action="{{ url_for('proses_checkout') }}">
+      <button type="submit">Check-out</button>
+    </form>
   {% else %}
     {% for l in lokasi %}
       <form method="POST" action="{{ url_for('proses_checkin', lokasi_id=l.id) }}">
