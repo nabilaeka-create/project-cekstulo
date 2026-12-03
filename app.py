@@ -13,6 +13,15 @@ app = Flask(__name__)
 WIB = timezone(timedelta(hours=7))
 DURASI_SESI = timedelta(hours=2)   # batas sesi sebelum otomatis dianggap keluar
 
+def klasifikasi_keramaian(jumlah):
+    # Mengubah jumlah pengguna aktif menjadi label "Sepi/Sedang/Ramai".
+    if jumlah < 15:
+        return "Sepi"
+    elif jumlah < 30:
+        return "Sedang"
+    else:
+        return "Ramai"
+    
 
 def get_db():
     # Membuka koneksi ke database. Dipanggil di awal setiap route.
@@ -39,8 +48,28 @@ def sekarang():
 @app.route("/")
 def home():
     con = get_db()
-    lokasi = con.execute("SELECT * FROM lokasi").fetchall()
+    tutup_kadaluarsa(con) #sesi lewat 2 jam tidak terhitung
+
+    rows = con.execute(
+        """SELECT l.id, l.nama, COUNT(c.id) AS jumlah_aktif
+           FROM lokasi l
+           LEFT JOIN checkin c
+             ON c.lokasi_id = l.id AND c.waktu_keluar IS NULL
+           GROUP BY l.id, l.nama
+           ORDER BY l.id"""
+    ).fetchall()
     con.close()
+
+    lokasi = []
+    for r in rows:
+        jumlah = r["jumlah_aktif"]
+        lokasi.append({
+            "id": r["id"],
+            "nama": r["nama"],
+            "jumlah_checkin": jumlah,
+            "status": klasifikasi_keramaian(jumlah),
+        }) #dalam dictionary agar lebih ringkas di index.html
+
     return render_template("index.html", lokasi=lokasi)
 
 

@@ -1,27 +1,38 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <title>Check-in Stulo</title>
-</head>
+{% extends "base.html" %}
+{% block content %}
 <body>
-  <h1>Check-in Stulo</h1>
+  <h1 class="mb-4">Check-in Stulo</h1>
 
   {% if aktif %}
     <p>Kamu sedang check-in di <strong>{{ aktif.nama }}</strong>
        sejak {{ aktif.waktu_masuk }}.</p>
 
-    <form method="POST" action="{{ url_for('proses_checkout') }}">
-      <button type="submit">Check-out</button>
+    <form method="POST" action="{{ url_for('proses_checkout') }}" class="align-items-center">
+      <button type="submit" class="btn border-dark bg-white text-dark font-weight-bold align-middle">Check out</button>
     </form>
   {% else %}
     {% for l in lokasi %}
-      <form method="POST" action="{{ url_for('proses_checkin', lokasi_id=l.id) }}">
-        <button type="submit">Check-in di {{ l.nama }}</button>
-      </form>
+      {% set nama_file = 'img/checkin-' ~ l['id'] ~ '.png' %}
+    <form method="POST" action="{{ url_for('proses_checkin', lokasi_id=l['id']) }}" class="d-inline mb-3 align-items-center">
+      <button type="submit" class="btn p-0 border-0 bg-transparent" {% if aktif %}disabled{% endif %}>
+      {% if l["nama"] == "Stulo Lantai 1" %}
+        <img
+          src="{{ url_for('static', filename='Stulo1.png') }}"
+          alt="Check-in di {{ l['nama'] }}"
+          class="img-fluid rounded"
+          style="max-height: 120px; margin-left: 10px;"
+        >
+      {% else %}
+        <img
+          src="{{ url_for('static', filename='Stulo5.png') }}"
+          alt="Check-in di {{ l['nama'] }}"
+          class="img-fluid rounded"
+          style="max-height: 120px;"
+        >
+      {% endif %}
+      </button>
+    </form>
     {% endfor %}
   {% endif %}
-
-  <p><a href="/">Lihat keramaian</a></p>
 </body>
-</html>
+{% endblock %}
