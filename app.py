@@ -1,7 +1,9 @@
 import sqlite3
+from turtle import color
 import uuid
 from datetime import datetime, timezone, timedelta
 from flask import Flask, render_template, request, redirect, url_for, make_response
+import matplotlib.pyplot as plt
 
 app = Flask(__name__)
 
@@ -15,9 +17,9 @@ DURASI_SESI = timedelta(hours=2)   # batas sesi sebelum otomatis dianggap keluar
 
 def klasifikasi_keramaian(jumlah):
     # Mengubah jumlah pengguna aktif menjadi label "Sepi/Sedang/Ramai".
-    if jumlah < 1:
+    if jumlah < 15:
         return "Sepi"
-    elif jumlah < 2:
+    elif jumlah < 30:
         return "Sedang"
     else:
         return "Ramai"
@@ -49,24 +51,18 @@ def buat_rekomendasi(lokasi):
 
 def get_db():
     # Membuka koneksi ke database. Dipanggil di awal setiap route.
-    con = sqlite3.connect("cekstulo.db")
-    con.row_factory = sqlite3.Row            # hasil query bisa dibaca per nama kolom
-    con.execute("PRAGMA foreign_keys = ON")  # lokasi_id harus merujuk lokasi yang ada
-    return con
-
+        con = sqlite3.connect("cekstulo.db")
+        con.row_factory = sqlite3.Row            # hasil query bisa dibaca per nama kolom
+        con.execute("PRAGMA foreign_keys = ON")  # lokasi_id harus merujuk lokasi yang ada
+        return con
 
 def sekarang():
     # Waktu saat ini, format YYYY-MM-DD HH:MM:SS dalam WIB.
     # Semua waktu di database WAJIB memakai format ini.
     return datetime.now(WIB).strftime("%Y-%m-%d %H:%M:%S")
 
-
 # =====================================================================
-# 2. STATUS KERAMAIAN (Nara)
-#    Halaman utama. Saat ini baru menampilkan daftar lokasi.
-#    TODO Nara: hitung pengguna aktif per lantai, ubah jadi Sepi/Sedang/Ramai.
-#    Catatan: panggil tutup_kadaluarsa(con) sebelum menghitung, supaya
-#    sesi yang sudah lewat 2 jam tidak ikut terhitung.
+# 2. STATUS KERAMAIAN
 # =====================================================================
 
 @app.route("/")
@@ -82,7 +78,6 @@ def home():
            GROUP BY l.id, l.nama
            ORDER BY l.id"""
     ).fetchall()
-    con.close()
 
     lokasi = []
     for r in rows:
@@ -94,9 +89,75 @@ def home():
             "status": klasifikasi_keramaian(jumlah),
         }) #dalam dictionary agar lebih ringkas di index.html
 
-    rekomendasi = buat_rekomendasi(lokasi)
-    return render_template("index.html", lokasi=lokasi, rekomendasi=rekomendasi)
+    # =====================================================================
+    # Fitur Tambahan: ANALITIK
+    # Diletakkan dalam route home() agar grafik diperbarui setiap kali halaman utama dibuka
+    # =====================================================================
 
+    def checkin_data(lokasi_nama):
+        return con.execute(
+        """SELECT
+               l.nama AS nama_lokasi,
+               per_jam.jam,
+               ROUND(AVG(per_jam.jumlah_checkin), 2) AS rata_rata_checkin
+           FROM (
+               SELECT
+                   lokasi_id,
+                   strftime('%H', waktu_masuk) AS jam,
+                   COUNT(*) AS jumlah_checkin
+               FROM checkin
+               GROUP BY lokasi_id, jam
+           ) AS per_jam
+           JOIN lokasi AS l ON l.id = per_jam.lokasi_id
+           WHERE l.nama = ?
+           GROUP BY l.nama, per_jam.jam
+           ORDER BY l.nama, per_jam.jam""",
+        (lokasi_nama,),
+    ).fetchall() #ambil data check-in per jam setiap stulo
+
+    def plot_checkin_data(data, title, color): #buat grafik check-in per jam untuk stulo
+        fig, ax = plt.subplots(figsize=(6, 3.5))
+        ax.plot([r['jam'] for r in data], [r['rata_rata_checkin'] for r in data], marker="o", color=color)
+        ax.set_title(title, fontfamily="Trebuchet MS", fontweight="bold")
+        ax.set_xlabel("Jam", fontfamily="Trebuchet MS")
+        ax.set_ylabel("Jumlah Check-in", fontfamily="Trebuchet MS")
+        fig.tight_layout()
+        fig.set_linewidth(6)
+        fig.subplots_adjust(top=0.85, bottom=0.15, left=0.2, right=0.8, hspace=0.8)
+        fig.patch.set_edgecolor("#212529")
+        fig.savefig(f'static/{title.replace(" ", "_").lower()}.png', format='png', edgecolor=fig.get_edgecolor())
+
+    grafik_lantai1 = plot_checkin_data(checkin_data("Stulo Lantai 1"), "Rata-rata Check-in Stulo Lantai 1", "blue")
+    grafik_lantai5 = plot_checkin_data(checkin_data("Stulo Lantai 5"), "Rata-rata Check-in Stulo Lantai 5", "red")
+
+    token = request.cookies.get("user_token")
+    def durasi_data(lokasi_nama): #ambil data durasi check-in per jam untuk stulo berdasarkan pengguna
+        return con.execute(
+        """SELECT
+               l.nama AS nama_lokasi,
+               per_jam.jam,
+               ROUND(AVG(per_jam.durasi), 2) AS rata_rata_durasi
+           FROM (
+               SELECT
+                   lokasi_id,
+                   strftime('%H', waktu_masuk) AS jam,
+                   (julianday(waktu_keluar) - julianday(waktu_masuk)) * 24 * 60 AS durasi 
+               FROM checkin
+               WHERE user_token = ? AND waktu_keluar IS NOT NULL AND tipe_checkout = 'manual'
+               GROUP BY lokasi_id, jam
+           ) AS per_jam
+           JOIN lokasi AS l ON l.id = per_jam.lokasi_id
+           WHERE l.nama = ?
+           GROUP BY l.nama, per_jam.jam
+           ORDER BY l.nama, per_jam.jam""",
+        (token, lokasi_nama,),
+    ).fetchall()
+
+    durasi = durasi_data("Stulo Lantai 1") + durasi_data("Stulo Lantai 5")
+    rekomendasi = buat_rekomendasi(lokasi)
+    con.close()
+    return render_template("index.html", lokasi=lokasi, rekomendasi=rekomendasi, durasi=durasi,
+)
 
 # =====================================================================
 # 3. CHECK-IN
@@ -104,6 +165,7 @@ def home():
 
 @app.route("/checkin")
 def halaman_checkin():
+    con = get_db()
     # GET: menampilkan halaman check-in.
     # Kalau pengguna masih punya sesi aktif, tampilkan sesi itu
     # (variabel "aktif" dipakai di checkin.html).
