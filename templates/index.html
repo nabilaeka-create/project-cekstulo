@@ -4,10 +4,14 @@
 {% for l in lokasi %}
   {% set status = l.get("status", "Belum ada data") %}
   {% set jumlah = l.get("jumlah_checkin", 0) %}
-  {% if l["nama"] == "Stulo Lantai 1" %}
+  {% if status == "Sepi" %}
+    {% set warna_border = "border-success" %}
+  {% elif status == "Sedang" %}
+    {% set warna_border = "border-warning" %}
+  {% elif status == "Ramai" %}
     {% set warna_border = "border-danger" %}
   {% else %}
-    {% set warna_border = "border-info" %}
+    {% set warna_border = "border-secondary" %}
   {% endif %}
 
   <div class="card mb-3 {{ warna_border }} border-2">

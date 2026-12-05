@@ -15,9 +15,9 @@ DURASI_SESI = timedelta(hours=2)   # batas sesi sebelum otomatis dianggap keluar
 
 def klasifikasi_keramaian(jumlah):
     # Mengubah jumlah pengguna aktif menjadi label "Sepi/Sedang/Ramai".
-    if jumlah < 15:
+    if jumlah < 1:
         return "Sepi"
-    elif jumlah < 30:
+    elif jumlah < 2:
         return "Sedang"
     else:
         return "Ramai"
