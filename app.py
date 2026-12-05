@@ -21,7 +21,31 @@ def klasifikasi_keramaian(jumlah):
         return "Sedang"
     else:
         return "Ramai"
-    
+
+# =====================================================================
+# Fitur Tambahan: REKOMENDASI
+# =====================================================================
+
+def buat_rekomendasi(lokasi):
+    # lokasi: daftar dictionary berisi nama, jumlah_checkin, dan status.
+    penuh = [l for l in lokasi if l["status"] == "Ramai"]
+    if not penuh:
+        return None   # tidak ada yang ramai, tidak perlu saran
+
+    kandidat = [l for l in lokasi if l["status"] != "Ramai"]
+    if not kandidat:
+        return {
+            "jenis": "semua_ramai",
+            "pesan": "Semua lantai sedang ramai. Coba cek lagi beberapa saat lagi.",
+        }
+
+    terbaik = min(kandidat, key=lambda l: l["jumlah_checkin"])
+    nama_penuh = " dan ".join(l["nama"] for l in penuh)
+    return {
+        "jenis": "saran",
+        "pesan": f"{nama_penuh} sedang ramai. {terbaik['nama']} lebih sepi "
+                 f"({terbaik['jumlah_checkin']} orang aktif).",
+    }
 
 def get_db():
     # Membuka koneksi ke database. Dipanggil di awal setiap route.
@@ -70,7 +94,8 @@ def home():
             "status": klasifikasi_keramaian(jumlah),
         }) #dalam dictionary agar lebih ringkas di index.html
 
-    return render_template("index.html", lokasi=lokasi)
+    rekomendasi = buat_rekomendasi(lokasi)
+    return render_template("index.html", lokasi=lokasi, rekomendasi=rekomendasi)
 
 
 # =====================================================================

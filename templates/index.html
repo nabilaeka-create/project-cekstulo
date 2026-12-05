@@ -1,6 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <h1 class="h4 mb-3">Keramaian Stulo</h1>
+{% if rekomendasi %}
+  {% if rekomendasi.jenis == "saran" %}
+    <div class="alert alert-warning" role="alert">{{ rekomendasi.pesan }}</div>
+  {% else %}
+    <div class="alert alert-danger" role="alert">{{ rekomendasi.pesan }}</div>
+  {% endif %}
+{% endif %}
+
 {% for l in lokasi %}
   {% set status = l.get("status", "Belum ada data") %}
   {% set jumlah = l.get("jumlah_checkin", 0) %}
