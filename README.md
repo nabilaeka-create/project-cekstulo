@@ -91,7 +91,7 @@ Variasi jenis grafik (misalnya grafik batang), prediksi jam ramai dari
 riwayat, pop-up lanjutkan sesi, check-in lewat QR code, dan publikasi
 agar bisa dibuka dari HP.
 
-## Anggota Kelompok (DDP1 Kelas A, Kelompok 2)
+## Anggota Kelompok (DDP1 Kelas A, Kelompok 2 - RAI)
 * Nabila Eka Putri (nabilaeka-create): penetapan dasar file dan logika
   yang akan digunakan, check-out, penutupan sesi, rekomendasi lokasi
 * Nara Kissya Guanda (narakissya-cell): status keramaian, analitik,
