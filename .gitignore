@@ -222,3 +222,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 *.db
+static/rata-rata_check-in_*.png
