@@ -1,38 +1,28 @@
 {% extends "base.html" %}
 {% block content %}
-<body>
-  <h1 class="mb-4">Check-in Stulo</h1>
+<h1 class="mb-4">Check-in Stulo</h1>
 
-  {% if aktif %}
-    <p>Kamu sedang check-in di <strong>{{ aktif.nama }}</strong>
-       sejak {{ aktif.waktu_masuk }}.</p>
+{% if aktif %}
+  <p>Kamu sedang check-in di <strong>{{ aktif.nama }}</strong>
+     sejak {{ aktif.waktu_masuk }}.</p>
 
-    <form method="POST" action="{{ url_for('proses_checkout') }}" class="align-items-center">
-      <button type="submit" class="btn border-dark bg-white text-dark font-weight-bold align-middle">Check out</button>
-    </form>
-  {% else %}
-    {% for l in lokasi %}
-      {% set nama_file = 'img/checkin-' ~ l['id'] ~ '.png' %}
-    <form method="POST" action="{{ url_for('proses_checkin', lokasi_id=l['id']) }}" class="d-inline mb-3 align-items-center">
-      <button type="submit" class="btn p-0 border-0 bg-transparent" {% if aktif %}disabled{% endif %}>
-      {% if l["nama"] == "Stulo Lantai 1" %}
-        <img
-          src="{{ url_for('static', filename='Stulo1.png') }}"
-          alt="Check-in di {{ l['nama'] }}"
-          class="img-fluid rounded"
-          style="max-height: 120px; margin-left: 10px;"
-        >
-      {% else %}
-        <img
-          src="{{ url_for('static', filename='Stulo5.png') }}"
-          alt="Check-in di {{ l['nama'] }}"
-          class="img-fluid rounded"
-          style="max-height: 120px;"
-        >
-      {% endif %}
+  <form method="POST" action="{{ url_for('proses_checkout') }}">
+    <button type="submit" class="btn border-dark bg-white text-dark fw-bold">Check out</button>
+  </form>
+{% else %}
+  {% for l in lokasi %}
+    {% if l["nama"] == "Stulo Lantai 1" %}
+      {% set gambar = "Stulo1.png" %}
+    {% else %}
+      {% set gambar = "Stulo5.png" %}
+    {% endif %}
+    <form method="POST" action="{{ url_for('proses_checkin', lokasi_id=l['id']) }}" class="d-inline mb-3 me-3">
+      <button type="submit" class="btn p-0 border-0 bg-transparent">
+        <img src="{{ url_for('static', filename=gambar) }}"
+             alt="Check-in di {{ l['nama'] }}"
+             class="img-fluid rounded" style="max-height: 120px;">
       </button>
     </form>
-    {% endfor %}
-  {% endif %}
-</body>
+  {% endfor %}
+{% endif %}
 {% endblock %}

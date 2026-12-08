@@ -40,17 +40,23 @@
 
 {% endfor %}
 
-<div class="card border-2">
-  <div class="card-body" style="text-align: center; font-family: 'Fredoka', sans-serif; font-weight: 500; font-size: 20px;">
-    <p>Rata-rata check-in per jam di Stulo: {{ durasi|length }} menit</p>
+<div class="card border-2 mb-3">
+  <div class="card-body text-center" style="font-weight: 500; font-size: 20px;">
+    {% if durasi %}
+      {% set total = durasi | map(attribute="rata_rata_durasi") | sum %}
+      <p class="mb-0">Rata-rata durasimu di Stulo: {{ (total / durasi|length) | round(1) }} menit</p>
+    {% else %}
+      <p class="mb-0">Belum ada data durasi. Check-out manual dulu untuk melihat rata-rata durasimu.</p>
+    {% endif %}
   </div>
 </div>
 
 <div class="row">
   <div class="col-md-6">
-    <img src="{{ url_for('static', filename='rata-rata_check-in_stulo_lantai_1.png') }}" alt="Grafik Check-in Lantai 1" class="img-fluid mb-3" style="max-width: 100%;">
+    <img src="{{ url_for('static', filename='rata-rata_check-in_stulo_lantai_1.png') }}" alt="Grafik Check-in Lantai 1" class="img-fluid mb-3">
   </div>
   <div class="col-md-6">
-    <img src="{{ url_for('static', filename='rata-rata_check-in_stulo_lantai_5.png') }}" alt="Grafik Check-in Lantai 5" class="img-fluid mb-3" style="max-width: 100%;">
+    <img src="{{ url_for('static', filename='rata-rata_check-in_stulo_lantai_5.png') }}" alt="Grafik Check-in Lantai 5" class="img-fluid mb-3">
   </div>
+</div>
 {% endblock %}
