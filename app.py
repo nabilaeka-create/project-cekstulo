@@ -1,8 +1,9 @@
 import sqlite3
-from turtle import color
 import uuid
 from datetime import datetime, timezone, timedelta
 from flask import Flask, render_template, request, redirect, url_for, make_response
+import matplotlib
+matplotlib.use("Agg")   # grafik disimpan sebagai gambar, tanpa membuka jendela
 import matplotlib.pyplot as plt
 
 app = Flask(__name__)
@@ -51,10 +52,10 @@ def buat_rekomendasi(lokasi):
 
 def get_db():
     # Membuka koneksi ke database. Dipanggil di awal setiap route.
-        con = sqlite3.connect("cekstulo.db")
-        con.row_factory = sqlite3.Row            # hasil query bisa dibaca per nama kolom
-        con.execute("PRAGMA foreign_keys = ON")  # lokasi_id harus merujuk lokasi yang ada
-        return con
+    con = sqlite3.connect("cekstulo.db")
+    con.row_factory = sqlite3.Row            # hasil query bisa dibaca per nama kolom
+    con.execute("PRAGMA foreign_keys = ON")  # lokasi_id harus merujuk lokasi yang ada
+    return con
 
 def sekarang():
     # Waktu saat ini, format YYYY-MM-DD HH:MM:SS dalam WIB.
@@ -126,6 +127,7 @@ def home():
         fig.subplots_adjust(top=0.85, bottom=0.15, left=0.2, right=0.8, hspace=0.8)
         fig.patch.set_edgecolor("#212529")
         fig.savefig(f'static/{title.replace(" ", "_").lower()}.png', format='png', edgecolor=fig.get_edgecolor())
+        plt.close(fig)
 
     grafik_lantai1 = plot_checkin_data(checkin_data("Stulo Lantai 1"), "Rata-rata Check-in Stulo Lantai 1", "blue")
     grafik_lantai5 = plot_checkin_data(checkin_data("Stulo Lantai 5"), "Rata-rata Check-in Stulo Lantai 5", "red")
@@ -165,7 +167,6 @@ def home():
 
 @app.route("/checkin")
 def halaman_checkin():
-    con = get_db()
     # GET: menampilkan halaman check-in.
     # Kalau pengguna masih punya sesi aktif, tampilkan sesi itu
     # (variabel "aktif" dipakai di checkin.html).
