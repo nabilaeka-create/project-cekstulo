@@ -96,4 +96,4 @@ agar bisa dibuka dari HP.
   yang akan digunakan, check-out, penutupan sesi, rekomendasi lokasi
 * Nara Kissya Guanda (narakissya-cell): status keramaian, analitik,
   aset desain
-* Dieter Tobias Tondang (dietert21): check-in
+* Dieter Tobias Tondang (dietert21): check-in, video demonstrasi
