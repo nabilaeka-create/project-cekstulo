@@ -95,5 +95,5 @@ agar bisa dibuka dari HP.
 * Nabila Eka Putri (nabilaeka-create): penetapan dasar file dan logika
   yang akan digunakan, check-out, penutupan sesi, rekomendasi lokasi
 * Nara Kissya Guanda (narakissya-cell): status keramaian, analitik,
-  aset desain
+  aset desain, edit video
 * Dieter Tobias Tondang (dietert21): check-in, video demonstrasi
