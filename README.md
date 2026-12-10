@@ -9,6 +9,37 @@ di Stulo (lantai 5 dan lantai 1), yang sering penuh. Mahasiswa tidak tahu
 kondisi Stulo sebelum tiba di lokasi, sehingga waktu luang habis untuk
 berpindah lantai dan mencari tempat.
 
+## Validasi Awal (Survei Singkat)
+Untuk melihat apakah masalah ini dirasakan mahasiswa, kami menyebarkan
+survei singkat lewat Google Form pada 9-10 Desember 2026. Survei diisi oleh
+5 responden, seluruhnya mahasiswa angkatan 2026.
+
+* 4 dari 5 responden pernah tidak kebagian tempat duduk di Stulo dalam
+  sebulan terakhir (satu di antaranya lebih dari 5 kali).
+* 4 dari 5 menilai hal itu mengganggu (skor 4-5 dari 5, rata-rata 4,2).
+* 4 dari 5 biasanya baru mengetahui kondisi Stulo setelah melihat
+  langsung ke lokasi.
+* Saat Stulo penuh, 3 responden mencari tempat lain di kampus, 1 pindah ke
+  lantai lain, dan 1 pulang.
+* Waktu yang terbuang per kejadian umumnya singkat: 4 dari 5 menjawab
+  kurang dari 5 menit, 1 responden menjawab 11-20 menit.
+* 5 dari 5 menilai aplikasi seperti CekStulo berguna (skor 5 dari 5).
+* Kesediaan check-in dan check-out: 2 menjawab ya, 3 menjawab mungkin,
+  dan tidak ada yang menjawab tidak. Alasan keraguan: sering lupa (2) dan
+  merepotkan (1).
+* Fitur yang paling dibutuhkan: status keramaian per lantai (4), saran
+  lantai yang lebih lega (4), grafik jam ramai (4), dan prediksi jam
+  ramai (2).
+* Masukan responden: pantau juga kantin dan ruang kelas yang sedang tidak
+  terpakai.
+
+Hasil survei memengaruhi keputusan desain: check-out otomatis setelah 2
+jam (karena sebagian responden sering lupa), check-in lewat satu tombol,
+dan rekomendasi lantai yang lebih lega.
+
+Catatan: jumlah responden sedikit dan berasal dari satu angkatan, sehingga
+hasil ini hanya gambaran awal.
+
 ## Fitur
 * **Check-in** per lantai. Pengguna dikenali lewat cookie (tanpa login),
   dan satu perangkat hanya boleh punya satu sesi aktif.
@@ -83,17 +114,18 @@ oleh `tutup_kadaluarsa()` setiap kali halaman dibuka.
 Berdasarkan arahan asisten dosen pembimbing, aplikasi tidak dipublikasikan
 dan dijalankan secara lokal. Data tersimpan di `cekstulo.db` masing-masing
 laptop. Check-in lewat QR code tidak dikerjakan karena keterbatasan waktu;
-  check-in dilakukan lewat
-tombol di halaman web.
+check-in dilakukan lewat tombol di halaman web.
 
 ## Pengembangan Lanjutan
 Variasi jenis grafik (misalnya grafik batang), prediksi jam ramai dari
-riwayat, pop-up lanjutkan sesi, check-in lewat QR code, dan publikasi
-agar bisa dibuka dari HP.
+riwayat, pop-up lanjutkan sesi, check-in lewat QR code, perluasan ke lokasi
+lain seperti kantin dan ruang kelas kosong (sesuai masukan responden survei),
+dan publikasi agar bisa dibuka dari HP.
 
 ## Anggota Kelompok (DDP1 Kelas A, Kelompok 2 - RAI)
 * Nabila Eka Putri (nabilaeka-create): penetapan dasar file dan logika
-  yang akan digunakan, check-out, penutupan sesi, rekomendasi lokasi
+  yang akan digunakan, check-out, penutupan sesi, rekomendasi lokasi,
+  pembuatan Google Form survei
 * Nara Kissya Guanda (narakissya-cell): status keramaian, analitik,
   aset desain, edit video
 * Dieter Tobias Tondang (dietert21): check-in, video demonstrasi
